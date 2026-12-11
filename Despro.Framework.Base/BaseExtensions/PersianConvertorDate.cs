@@ -1,215 +1,320 @@
 ﻿using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace Despro.Framework.Base.BaseExtensions;
 
 public static class PersianConvertorDate
 {
-    public static string ToShamsi(this DateTime value)
+    private static readonly TimeZoneInfo IranTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Iran Standard Time");
+    private static readonly PersianCalendar PersianCalendar = new();
+
+    extension(DateTime dateTime)
     {
-        PersianCalendar pc = new();
-        return (pc.GetYear(value).ToString().PadLeft(4, '0') + "/" + pc.GetMonth(value).ToString("00").PadLeft(2, '0') +
-                "/" +
-                pc.GetDayOfMonth(value).ToString("00").PadLeft(2, '0')).ConvertNumPersianToEnglish();
-    }
-
-    public static string ToShamsiWithTime(this DateTime value)
-    {
-        PersianCalendar pc = new();
-        return pc.GetYear(value) + "/" + pc.GetMonth(value).ToString("00").PadLeft(2, '0') + "/" +
-               pc.GetDayOfMonth(value).ToString("00").PadLeft(2, '0') + " " +
-               pc.GetHour(value).ToString().PadLeft(2, '0') + ":" + pc.GetMinute(value).ToString().PadLeft(2, '0') +
-               ":" + pc.GetSecond(value).ToString().PadLeft(2, '0');
-    }
-
-    public static string ToTime(this DateTime value)
-    {
-        PersianCalendar pc = new();
-        return pc.GetHour(value) + ":" + pc.GetMinute(value) + ":" + pc.GetSecond(value);
-    }
-
-    public static DateTime ShamsiToMiladi(this string Date)
-    {
-        var date = Date.Replace("/", "").Replace("-", "");
-
-        PersianCalendar pc = new();
-        var year = int.Parse(date[..4]);
-        var Month = int.Parse(date.Substring(4, 2));
-        var Day = int.Parse(date.Substring(6, 2));
-        DateTime dt = new(year, Month, Day, pc);
-        return dt;
-    }
-
-    public static long GetCurrentSeasonfirstMonth(this DateTime value)
-    {
-        var ShamsiDate = value.ToShamsi();
-
-        //Example(=> 1401/04/30 get shamsi month => ( ShamsiDate = 04)
-
-        var ShamsiList = ShamsiDate.Split("/");
-
-        if (ShamsiList[1] == "01" || ShamsiList[1] == "02" || ShamsiList[1] == "03")
+        /// <summary>
+        /// تبدیل زمان UTC به زمان محلی ایران (فقط تغییر ساعت و منطقه زمانی)
+        /// </summary>
+        public DateTime ToIranTimeZone()
         {
-            ShamsiList[1] = "01";
-            ShamsiList[2] = "01";
-            ShamsiDate = ShamsiList[0] + "/" + ShamsiList[1] + "/" + ShamsiList[2];
-            return ShamsiDate.ShamsiToMiladi().Ticks;
+            if (dateTime.Kind == DateTimeKind.Local)
+            {
+                dateTime = dateTime.ToUniversalTime();
+            }
+
+            var timeZoneId = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                ? "Iran Standard Time"
+                : "Asia/Tehran";
+
+            var iranTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+
+            return TimeZoneInfo.ConvertTimeFromUtc(dateTime, iranTimeZone);
         }
 
-        if (ShamsiList[1] == "04" || ShamsiList[1] == "05" || ShamsiList[1] == "06")
+        public DateTime ToUtcZoneFromIran()
         {
-            ShamsiList[1] = "04";
-            ShamsiList[2] = "01";
-            ShamsiDate = ShamsiList[0] + "/" + ShamsiList[1] + "/" + ShamsiList[2];
-            return ShamsiDate.ShamsiToMiladi().Ticks;
+            return TimeZoneInfo.ConvertTimeToUtc(dateTime, IranTimeZone);
         }
 
-        if (ShamsiList[1] == "07" || ShamsiList[1] == "08" || ShamsiList[1] == "09")
+        public int GetPersianYear()
         {
-            ShamsiList[1] = "07";
-            ShamsiList[2] = "01";
-            ShamsiDate = ShamsiList[0] + "/" + ShamsiList[1] + "/" + ShamsiList[2];
-            return ShamsiDate.ShamsiToMiladi().Ticks;
+            return PersianCalendar.GetYear(dateTime);
         }
 
-        if (ShamsiList[1] == "10" || ShamsiList[1] == "11" || ShamsiList[1] == "12")
+        public int GetPersianMonth()
         {
-            ShamsiList[1] = "10";
-            ShamsiList[2] = "01";
-            ShamsiDate = ShamsiList[0] + "/" + ShamsiList[1] + "/" + ShamsiList[2];
-            return ShamsiDate.ShamsiToMiladi().Ticks;
+            return PersianCalendar.GetMonth(dateTime);
         }
 
-        return 0;
-    }
-
-    public static string ToShamsiWhitTime(this DateTime value)
-    {
-        PersianCalendar pc = new();
-        return pc.GetHour(value) + ":" + pc.GetMinute(value) + ":" + pc.GetSecond(value) + " " + pc.GetYear(value) +
-               "/" + pc.GetMonth(value).ToString("00") + "/" +
-               pc.GetDayOfMonth(value).ToString("00");
-    }
-
-    public static string ToWhatch(this DateTime value)
-    {
-        PersianCalendar pc = new();
-        return pc.GetHour(value) + ":" + pc.GetMinute(value) + ":" + pc.GetSecond(value);
-    }
-
-    public static DateTime? ShamsiToMiladi2(this string Date, string Time = "")
-    {
-        if (string.IsNullOrEmpty(Date)) return null;
-
-        if (!Date.Contains($"/")) return Date.ShamsiToMiladi(Time);
-
-        var dates = Date.Split("/");
-
-        PersianCalendar pc = new();
-        var year = int.Parse(dates[0]);
-        var Month = int.Parse(dates[1]);
-        var Day = int.Parse(dates[2]);
-        var Hours = 0;
-        var Minutes = 0;
-
-        if (!string.IsNullOrEmpty(Time))
+        public int GetPersianDay()
         {
-            var Times = Time.Split(":").ToList();
-            Hours = int.Parse(Times[0]);
-            Minutes = int.Parse(Times[1]);
+            return PersianCalendar.GetDayOfMonth(dateTime);
         }
 
-        DateTime dt = new(year, Month, Day, Hours, Minutes, 0, pc);
-
-        return dt;
-    }
-
-    public static DateTime ShamsiToMiladi(this string Date, string Time = "")
-    {
-        var date = Date.Replace("/", "").Replace("-", "");
-
-        PersianCalendar pc = new();
-        var year = int.Parse(date[..4]);
-        var Month = int.Parse(date.Substring(4, 2));
-        var Day = int.Parse(date.Substring(6, 2));
-        var Hours = 0;
-        var Minutes = 0;
-
-        if (!string.IsNullOrEmpty(Time))
+        public string ToShamsi()
         {
-            var Times = Time.Split(":").ToList();
-            Hours = int.Parse(Times[0]);
-            Minutes = int.Parse(Times[1]);
+            return (PersianCalendar.GetYear(dateTime).ToString().PadLeft(4, '0') + "/" + PersianCalendar.GetMonth(dateTime).ToString("00").PadLeft(2, '0') +
+                    "/" +
+                    PersianCalendar.GetDayOfMonth(dateTime).ToString("00").PadLeft(2, '0')).ConvertNumPersianToEnglish();
         }
 
-        DateTime dt = new(year, Month, Day, Hours, Minutes, 0, pc);
-
-        return dt;
-    }
-
-    public static string PersionDayOfWeek(this DateTime date)
-    {
-        return date.DayOfWeek switch
+        public string ToShamsiWithTime()
         {
-            DayOfWeek.Saturday => "شنبه",
-            DayOfWeek.Sunday => "یکشنبه",
-            DayOfWeek.Monday => "دوشنبه",
-            DayOfWeek.Tuesday => "سه شنبه",
-            DayOfWeek.Wednesday => "چهارشنبه",
-            DayOfWeek.Thursday => "پنج شنبه",
-            DayOfWeek.Friday => "جمعه",
-            _ => throw new Exception()
-        };
+            return PersianCalendar.GetYear(dateTime) + "/" + PersianCalendar.GetMonth(dateTime).ToString("00").PadLeft(2, '0') + "/" +
+                   PersianCalendar.GetDayOfMonth(dateTime).ToString("00").PadLeft(2, '0') + " " +
+                   PersianCalendar.GetHour(dateTime).ToString().PadLeft(2, '0') + ":" + PersianCalendar.GetMinute(dateTime).ToString().PadLeft(2, '0') +
+                   ":" + PersianCalendar.GetSecond(dateTime).ToString().PadLeft(2, '0');
+        }
+
+        public string ToTime()
+        {
+            return PersianCalendar.GetHour(dateTime) + ":" + PersianCalendar.GetMinute(dateTime) + ":" + PersianCalendar.GetSecond(dateTime);
+        }
+
+        public long GetCurrentSeasonFirstMonth()
+        {
+            var shamsiDate = dateTime.ToShamsi();
+
+            var shamsiList = shamsiDate.Split("/");
+
+            switch (shamsiList[1])
+            {
+                case "01":
+                case "02":
+                case "03":
+                    shamsiList[1] = "01";
+                    shamsiList[2] = "01";
+                    shamsiDate = shamsiList[0] + "/" + shamsiList[1] + "/" + shamsiList[2];
+                    return shamsiDate.ShamsiToMiladi().Ticks;
+                case "04":
+                case "05":
+                case "06":
+                    shamsiList[1] = "04";
+                    shamsiList[2] = "01";
+                    shamsiDate = shamsiList[0] + "/" + shamsiList[1] + "/" + shamsiList[2];
+                    return shamsiDate.ShamsiToMiladi().Ticks;
+                case "07":
+                case "08":
+                case "09":
+                    shamsiList[1] = "07";
+                    shamsiList[2] = "01";
+                    shamsiDate = shamsiList[0] + "/" + shamsiList[1] + "/" + shamsiList[2];
+                    return shamsiDate.ShamsiToMiladi().Ticks;
+                case "10":
+                case "11":
+                case "12":
+                    shamsiList[1] = "10";
+                    shamsiList[2] = "01";
+                    shamsiDate = shamsiList[0] + "/" + shamsiList[1] + "/" + shamsiList[2];
+                    return shamsiDate.ShamsiToMiladi().Ticks;
+                default:
+                    return 0;
+            }
+        }
+
+        public string ToShamsiWhitTime()
+        {
+            return PersianCalendar.GetHour(dateTime) + ":" + PersianCalendar.GetMinute(dateTime) + ":" + PersianCalendar.GetSecond(dateTime) + " " + PersianCalendar.GetYear(dateTime) +
+                   "/" + PersianCalendar.GetMonth(dateTime).ToString("00") + "/" +
+                   PersianCalendar.GetDayOfMonth(dateTime).ToString("00");
+        }
+
+        public string PersianDayOfWeek()
+        {
+            return dateTime.DayOfWeek switch
+            {
+                DayOfWeek.Saturday => "شنبه",
+                DayOfWeek.Sunday => "یکشنبه",
+                DayOfWeek.Monday => "دوشنبه",
+                DayOfWeek.Tuesday => "سه شنبه",
+                DayOfWeek.Wednesday => "چهارشنبه",
+                DayOfWeek.Thursday => "پنج شنبه",
+                DayOfWeek.Friday => "جمعه",
+                _ => throw new Exception()
+            };
+        }
+
+        public long GetFirstDayInMonth()
+        {
+            var pc = dateTime.ToShamsi();
+            var first = pc[..8] + "01";
+            return first.ShamsiToMiladi().Ticks;
+        }
+
+        public long GetLastDayInMonth()
+        {
+            var pc = dateTime.ToShamsi();
+            var end = "";
+
+            var month = Convert.ToInt32(pc.Substring(5, 2));
+
+            end = month switch
+            {
+                <= 6 => pc[..8] + "31",
+                > 6 and < 12 => pc[..8] + "30",
+                _ => end
+            };
+
+            if (PersianCalendar.IsLeapYear(Convert.ToInt32(pc[..2])))
+            {
+                if (month == 12) end = pc[..8] + "30";
+            }
+            else
+            {
+                if (month == 12) end = pc[..8] + "29";
+            }
+
+            return end.ShamsiToMiladi().Ticks;
+        }
     }
 
-    public static long ToTimeTicks(this string date)
+    extension(TimeSpan time)
     {
-        long Time = 0;
+        /// <summary>
+        /// اعمال اختلاف ساعت ایران روی یک زمانِ مبتنی بر UTC
+        /// توجه: TimeSpan به تنهایی timezone ندارد؛ این فقط offset را اضافه می‌کند.
+        /// </summary>
+        public TimeSpan ToIranTimeFromUtc()
+        {
+            var timeZoneId = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                ? "Iran Standard Time"
+                : "Asia/Tehran";
 
-        Time += int.Parse(date[..2]) * TimeSpan.TicksPerHour;
-        Time += int.Parse(date.Substring(3, 2)) * TimeSpan.TicksPerMinute;
+            var iranTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
 
-        return Time;
+            var offset = iranTimeZone.GetUtcOffset(DateTime.UtcNow);
+
+            return time.Add(offset);
+        }
+
+        /// <summary>
+        /// تبدیل ساعت ایران به UTC با کم کردن offset
+        /// </summary>
+        public TimeSpan ToUtcFromIranTime()
+        {
+            var timeZoneId = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                ? "Iran Standard Time"
+                : "Asia/Tehran";
+
+            var iranTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+            var offset = iranTimeZone.GetUtcOffset(DateTime.UtcNow);
+
+            return time.Subtract(offset);
+        }
     }
 
-    public static string ToTimeString(this long date)
+    extension(string data)
     {
-        var Time = new DateTime(date).ToString("HH:mm");
+        public DateTime ShamsiToMiladi()
+        {
+            var date = data.Replace("/", "").Replace("-", "");
 
-        return Time;
+            var year = int.Parse(date[..4]);
+            var month = int.Parse(date.Substring(4, 2));
+            var day = int.Parse(date.Substring(6, 2));
+            DateTime dt = new(year, month, day, PersianCalendar);
+            return dt;
+        }
+
+        public DateTime? ShamsiToMiladi2(string time = "")
+        {
+            if (string.IsNullOrEmpty(data)) return null;
+
+            if (!data.Contains($"/")) return data.ShamsiToMiladi(time);
+
+            var dates = data.Split("/");
+
+            var year = int.Parse(dates[0]);
+            var month = int.Parse(dates[1]);
+            var day = int.Parse(dates[2]);
+            var hours = 0;
+            var minutes = 0;
+
+            if (!string.IsNullOrEmpty(time))
+            {
+                var times = time.Split(":").ToList();
+                hours = int.Parse(times[0]);
+                minutes = int.Parse(times[1]);
+            }
+
+            DateTime dt = new(year, month, day, hours, minutes, 0, PersianCalendar);
+
+            return dt;
+        }
+
+        public DateTime ShamsiToMiladi(string time = "")
+        {
+            var date = data.Replace("/", "").Replace("-", "");
+
+            var year = int.Parse(date[..4]);
+            var month = int.Parse(date.Substring(4, 2));
+            var day = int.Parse(date.Substring(6, 2));
+            var hours = 0;
+            var minutes = 0;
+
+            if (!string.IsNullOrEmpty(time))
+            {
+                var times = time.Split(":").ToList();
+                hours = int.Parse(times[0]);
+                minutes = int.Parse(times[1]);
+            }
+
+            DateTime dt = new(year, month, day, hours, minutes, 0, PersianCalendar);
+
+            return dt;
+        }
+
+        public long ToTimeTicks()
+        {
+            long time = 0;
+
+            time += int.Parse(data[..2]) * TimeSpan.TicksPerHour;
+            time += int.Parse(data.Substring(3, 2)) * TimeSpan.TicksPerMinute;
+
+            return time;
+        }
     }
 
-    public static long RemoveTimeFromDate(this long date)
+    extension(long date)
     {
-        DateTime dateTime = new(date);
-        var T2 = DateTime.Parse(dateTime.ToShortDateString()).Ticks;
+        public string ToTimeString()
+        {
+            var time = new DateTime(date).ToString("HH:mm");
 
-        return T2;
+            return time;
+        }
+
+        public long RemoveTimeFromDate()
+        {
+            DateTime dateTime = new(date);
+            var t2 = DateTime.Parse(dateTime.ToShortDateString()).Ticks;
+
+            return t2;
+        }
+
+        public int ToWeekDayNumber()
+        {
+            DateTime dateTime = new(date);
+            var dayOfWeek = dateTime.DayOfWeek;
+            var day = dayOfWeek.ToString();
+            var dayNumber = (int)Enum.Parse(typeof(DayOfWeek), day);
+
+            return dayNumber;
+        }
     }
 
-    public static DateTime GetMiladiDate(int Year, int Month, int Day)
+    public static DateTime GetMiladiDate(int year, int month, int day)
     {
-        var _Month = Month.ToString();
-        var _Day = Day.ToString();
+        var _Month = month.ToString();
+        var _Day = day.ToString();
 
         if (_Month.Length < 2) _Month = "0" + _Month;
 
         if (_Day.Length < 2) _Day = "0" + _Day;
 
-        var PersianDate = Year + _Month + _Day;
+        var persianDate = year + _Month + _Day;
 
-        var time = PersianDate.ShamsiToMiladi();
+        var time = persianDate.ShamsiToMiladi();
 
         return time;
-    }
-
-    public static int ToWeekDayNumber(this long date)
-    {
-        DateTime dateTime = new(date);
-        var DayOfWeek = dateTime.DayOfWeek;
-        var Day = DayOfWeek.ToString();
-        var dayNumber = (int)Enum.Parse(typeof(DayOfWeek), Day);
-
-        return dayNumber;
     }
 
     public static string CurrentPMonth(this int month)
@@ -232,52 +337,17 @@ public static class PersianConvertorDate
         };
     }
 
-    public static long GetFirstDayInMonth(this DateTime value)
-    {
-        var pc = value.ToShamsi();
-        var first = pc[..8] + "01";
-        return first.ShamsiToMiladi().Ticks;
-    }
-
-    public static long GetLastDayInMonth(this DateTime value)
-    {
-        var pc = value.ToShamsi();
-        var end = "";
-
-        var month = Convert.ToInt32(pc.Substring(5, 2));
-
-        end = month switch
-        {
-            <= 6 => pc[..8] + "31",
-            > 6 and < 12 => pc[..8] + "30",
-            _ => end
-        };
-
-        PersianCalendar PersianCalendar = new();
-
-        if (PersianCalendar.IsLeapYear(Convert.ToInt32(pc[..2])))
-        {
-            if (month == 12) end = pc[..8] + "30";
-        }
-        else
-        {
-            if (month == 12) end = pc[..8] + "29";
-        }
-
-        return end.ShamsiToMiladi().Ticks;
-    }
-
     public static string ToPersianDayOfWeek(this DayOfWeek value)
     {
         return value switch
         {
+            DayOfWeek.Saturday => "شنبه",
             DayOfWeek.Sunday => "یکشنبه",
             DayOfWeek.Monday => "دوشنبه",
             DayOfWeek.Tuesday => "سه شنبه",
             DayOfWeek.Wednesday => "چهارشنبه",
             DayOfWeek.Thursday => "پنجشنبه",
             DayOfWeek.Friday => "جمعه",
-            DayOfWeek.Saturday => "شنبه",
             _ => string.Empty
         };
     }

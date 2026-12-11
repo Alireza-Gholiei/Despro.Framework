@@ -15,6 +15,6 @@ public abstract class AggregateRoot<TId> : Aggregate<TId>, IAggregateRoot where 
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _events;
 
     public void ClearDomainEvents() => _events.Clear();
-    protected void Raise(IDomainEvent e) => _events.Add(e);
+    protected void RaiseDomainEvent(IDomainEvent e) => _events.Add(e);
     protected void RemoveDomainEvent(IDomainEvent eventItem) => _events.Remove(eventItem);
 }

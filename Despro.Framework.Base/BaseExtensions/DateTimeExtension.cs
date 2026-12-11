@@ -2,47 +2,50 @@
 
 public static class DateTimeExtension
 {
-    public static bool IsBetween(this DateTime date, DateTime startDate, DateTime endDate, bool compareTime = false)
+    extension(DateTime date)
     {
-        if (!compareTime)
+        public bool IsBetween(DateTime startDate, DateTime endDate, bool compareTime = false)
         {
-            if (date.Date >= startDate.Date)
+            if (!compareTime)
             {
-                return date.Date <= endDate.Date;
+                if (date.Date >= startDate.Date)
+                {
+                    return date.Date <= endDate.Date;
+                }
+
+                return false;
+            }
+
+            if (date >= startDate)
+            {
+                return date <= endDate;
             }
 
             return false;
         }
 
-        if (date >= startDate)
+        public bool IsBetween(long startDate, long endDate, bool compareTime = false)
         {
-            return date <= endDate;
-        }
+            var startDateConvert = new DateTime(startDate);
+            var endDateConvert = new DateTime(endDate);
 
-        return false;
-    }
-
-    public static bool IsBetween(this DateTime date, long startDate, long endDate, bool compareTime = false)
-    {
-        var startDateConvert = new DateTime(startDate);
-        var endDateConvert = new DateTime(endDate);
-
-        if (!compareTime)
-        {
-            if (date.Date >= startDateConvert.Date)
+            if (!compareTime)
             {
-                return date.Date <= endDateConvert.Date;
+                if (date.Date >= startDateConvert.Date)
+                {
+                    return date.Date <= endDateConvert.Date;
+                }
+
+                return false;
+            }
+
+            if (date >= startDateConvert)
+            {
+                return date <= endDateConvert;
             }
 
             return false;
         }
-
-        if (date >= startDateConvert)
-        {
-            return date <= endDateConvert;
-        }
-
-        return false;
     }
 
     public static bool IsBetween(this long date, long startDate, long endDate, bool compareTime = false)
