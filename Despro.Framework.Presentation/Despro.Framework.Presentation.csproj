@@ -10,7 +10,7 @@
 		<PackageTags>Despro Framework Presentation</PackageTags>
 		<Description>Presentation Framework For Despro</Description>
 
-		<Version>3.0.1</Version>
+		<Version>3.0.2</Version>
 
 		<Authors>Despro Team</Authors>
 
@@ -42,13 +42,14 @@
 	<ItemGroup>
 		<PackageReference Include="Asp.Versioning.Http" Version="10.2.3" />
 		<PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.14" />
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
 		<PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.3.1" />
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.3.1" />
-		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
 	</ItemGroup>
 
 	<ItemGroup>

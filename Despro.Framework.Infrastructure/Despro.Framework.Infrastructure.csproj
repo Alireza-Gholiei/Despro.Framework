@@ -10,7 +10,7 @@
 		<PackageTags>Despro Framework Infrastructure</PackageTags>
 		<Description>Infrastructure Framework For Despro</Description>
 
-		<Version>3.0.1</Version>
+		<Version>3.0.2</Version>
 
 		<Authors>Despro Team</Authors>
 
@@ -40,12 +40,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Dapper" Version="2.1.89" />
+		<PackageReference Include="Dapper" Version="2.1.100" />
 		<PackageReference Include="FluentValidation" Version="12.2.0" />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
-		<PackageReference Include="MongoDB.Driver" Version="3.13.0" />
-		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+		<PackageReference Include="MongoDB.Driver" Version="3.14.2" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
 	</ItemGroup>
 
 	<ItemGroup>
