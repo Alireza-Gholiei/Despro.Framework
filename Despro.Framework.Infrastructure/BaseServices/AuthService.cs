@@ -33,11 +33,14 @@ public class AuthService(
     {
         try
         {
-            if (!GetClaims().Any())
-            {
+            var claims = GetClaims();
+
+            var enumerable = claims as Claim[] ?? claims.ToArray();
+
+            if (!enumerable.Any())
                 return "کاربر مهمان";
-            }
-            var fullName = GetClaims().FirstOrDefault(a => a.Type == "FullName")?.Value ?? "کاربر مهمان";
+
+            var fullName = enumerable.FirstOrDefault(a => a.Type == "FullName")?.Value ?? "کاربر مهمان";
 
             return fullName;
         }
